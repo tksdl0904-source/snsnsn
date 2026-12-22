@@ -339,7 +339,15 @@
 
         // 환경 변수 설정
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'year-end-auction-2026';
-        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const firebaseConfig = const firebaseConfig = {
+  apiKey: "AIzaSyDR0PX5_wbI980bwKD_hI2ktdUNWKdSJOQ",
+  authDomain: "test1222-782a6.firebaseapp.com",
+  projectId: "test1222-782a6",
+  storageBucket: "test1222-782a6.firebasestorage.app",
+  messagingSenderId: "504716114702",
+  appId: "1:504716114702:web:feb72e1eaa8ff7d729355f"
+};
+
         const INITIAL_BALANCE = 1000000;
         const HOST_PIN = "1234";
 
