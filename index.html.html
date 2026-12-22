@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>2026 송년회 블라인드 경매</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        gold: {
+                            300: '#fde047',
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                        },
+                        obsidian: {
+                            800: '#1c1917',
+                            900: '#0c0a09',
+                            950: '#050505',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050505;
+            color: #fafaf9;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        /* 금빛 그라데이션 텍스트 */
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #fef08a 0%, #eab308 50%, #ca8a04 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        /* 금빛 그라데이션 버튼 */
+        .btn-gold {
+            background: linear-gradient(135deg, #facc15 0%, #ca8a04 100%);
+            box-shadow: 0 4px 15px rgba(234, 179, 8, 0.3);
+        }
+        .btn-gold:active {
+            transform: scale(0.98);
+        }
+        /* 스크롤바 숨김 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* 유리 질감 카드 */
+        .glass-card {
+            background: rgba(28, 25, 23, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(250, 204, 21, 0.15);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-gold-500 selection:text-black">
+
+    <!-- 배경 장식 효과 -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute -top-24 -left-24 w-72 h-72 bg-gold-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/2 -right-24 w-80 h-80 bg-amber-600/10 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-24 left-1/3 w-64 h-64 bg-gold-400/5 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- 메인 컨테이너 -->
+    <div id="app" class="relative z-10 w-full max-w-md mx-auto flex-1 flex flex-col p-4 pb-20">
+        
+        <!-- 로딩 화면 -->
+        <div id="view-loading" class="flex-1 flex flex-col items-center justify-center space-y-4">
+            <div class="w-12 h-12 border-4 border-gold-500/30 border-t-gold-400 rounded-full animate-spin"></div>
+            <p class="text-stone-400 text-sm animate-pulse">경매장에 입장하는 중...</p>
+        </div>
+
+        <!-- 1. 이름 입력 (로그인/입장) 화면 -->
+        <div id="view-login" class="hidden flex-1 flex flex-col justify-center">
+            <div class="text-center mb-10 animate-float">
+                <div class="inline-block px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-xs font-bold tracking-widest mb-3">
+                    YEAR-END PARTY 2026
+                </div>
+                <h1 class="text-4xl font-black tracking-tight text-gold-gradient mb-2">
+                    블라인드 경매
+                </h1>
+                <p class="text-stone-400 text-sm">
+                    100만원의 시드머니로 비밀 경품을 쟁취하세요!<br>
+                    <span class="text-amber-500/90 text-xs">※ 투자한 금액은 낙찰 여부와 무관하게 차감됩니다.</span>
+                </p>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 shadow-2xl">
+                <label for="input-player-name" class="block text-sm font-medium text-stone-300 mb-2">참가자 이름 (실명 또는 닉네임)</label>
+                <input type="text" id="input-player-name" maxlength="12" placeholder="예: 김철수"
+                    class="w-full bg-obsidian-950 border border-stone-700 focus:border-gold-400 rounded-2xl px-4 py-4 text-lg text-white placeholder-stone-600 outline-none transition-colors mb-4">
+                
+                <button id="btn-join" class="w-full btn-gold text-obsidian-950 font-black text-lg py-4 rounded-2xl transition-all">
+                    경매장 입장하기
+                </button>
+                <p class="text-center text-stone-500 text-xs mt-4">
+                    기존 이름으로 재접속 시 남은 잔액이 유지됩니다.
+                </p>
+            </div>
+        </div>
+
+        <!-- 2. 참가자 메인 화면 -->
+        <div id="view-player" class="hidden flex-1 flex flex-col space-y-5">
+            <!-- 상단 프로필 및 잔액 카드 -->
+            <div class="glass-card rounded-3xl p-5 shadow-lg border-gold-500/30">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="player-name-display" class="font-bold text-stone-200 text-base">참가자</span>
+                        <span class="text-xs text-stone-500">님</span>
+                    </div>
+                    <button id="btn-logout" class="text-xs text-stone-500 hover:text-stone-300 underline px-2 py-1">
+                        이름 변경
+                    </button>
+                </div>
+                <div class="flex items-baseline justify-between">
+                    <span class="text-xs font-medium text-stone-400">남은 잔액</span>
+                    <div class="text-right">
+                        <span id="player-balance-display" class="text-3xl font-black text-gold-gradient tracking-tight">1,000,000</span>
+                        <span class="text-sm font-bold text-gold-500 ml-1">원</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 현재 라운드 정보 카드 -->
+            <div id="round-info-card" class="glass-card rounded-3xl p-6 text-center relative overflow-hidden">
+                <!-- 상태 뱃지 -->
+                <div id="round-status-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold mb-4 bg-stone-800 text-stone-400 border border-stone-700">
+                    대기 중
+                </div>
+
+                <!-- 라운드 번호 -->
+                <h2 id="round-title" class="text-xl font-black text-white mb-2">
+                    다음 라운드를 준비 중입니다
+                </h2>
+
+                <!-- 경품 힌트 / 정체 표시 영역 -->
+                <div id="prize-display-area" class="bg-obsidian-950/80 border border-stone-800 rounded-2xl p-5 my-4">
+                    <p id="prize-label" class="text-xs text-gold-400/80 font-bold tracking-wider mb-1">PRIZE HINT</p>
+                    <p id="prize-text" class="text-2xl font-black text-stone-100 leading-snug">
+                        진행자가 라운드를 시작할 때까지<br>잠시만 기다려주세요!
+                    </p>
+                </div>
+
+                <!-- 정체 공개 시 낙찰자 발표 영역 -->
+                <div id="winner-banner" class="hidden mt-4 bg-gradient-to-r from-amber-500/20 via-gold-500/30 to-amber-500/20 border border-gold-400/50 rounded-2xl p-4">
+                    <p class="text-xs font-bold text-gold-300 mb-1">🎉 이번 라운드 낙찰자 🎉</p>
+                    <div class="flex items-center justify-center space-x-2">
+                        <span id="winner-name" class="text-xl font-black text-white">-</span>
+                        <span class="text-stone-400">|</span>
+                        <span id="winner-amount" class="text-lg font-bold text-gold-400">0원</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 입찰 컨트롤 영역 -->
+            <div id="bidding-section" class="hidden glass-card rounded-3xl p-5 space-y-4">
+                <!-- 이미 입찰 완료한 경우 표시 -->
+                <div id="already-bid-box" class="hidden text-center py-6 space-y-2">
+                    <div class="w-14 h-14 rounded-full bg-gold-500/20 border border-gold-400 flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-7 h-7 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">입찰이 확정되었습니다!</h3>
+                    <p class="text-stone-400 text-sm">이번 라운드에 투자한 금액</p>
+                    <p id="my-current-bid-amount" class="text-2xl font-black text-gold-gradient">0원</p>
+                    <p class="text-xs text-stone-500 pt-2">마감 및 정체 공개를 기다려주세요.</p>
+                </div>
+
+                <!-- 입찰 입력 폼 -->
+                <div id="bid-form-box" class="space-y-4">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="text-sm font-bold text-stone-300">입찰 금액 입력</label>
+                            <button id="btn-reset-bid-input" class="text-xs text-stone-400 hover:text-gold-400 underline">초기화</button>
+                        </div>
+                        <div class="relative">
+                            <input type="number" id="input-bid-amount" inputmode="numeric" placeholder="0" min="0" step="10000"
+                                class="w-full bg-obsidian-950 border-2 border-stone-700 focus:border-gold-400 rounded-2xl px-4 py-4 pr-12 text-2xl font-black text-right text-gold-300 outline-none transition-colors">
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 font-bold">원</span>
+                        </div>
+                    </div>
+
+                    <!-- 빠른 금액 추가 버튼 -->
+                    <div class="grid grid-cols-4 gap-2">
+                        <button type="button" data-add="10000" class="btn-quick-add bg-stone-800 hover:bg-stone-700 active:scale-95 text-stone-200 font-bold text-sm py-3 rounded-xl border border-stone-700 transition">+1만</button>
+                        <button type="button" data-add="50000" class="btn-quick-add bg-stone-800 hover:bg-stone-700 active:scale-95 text-stone-200 font-bold text-sm py-3 rounded-xl border border-stone-700 transition">+5만</button>
+                        <button type="button" data-add="100000" class="btn-quick-add bg-stone-800 hover:bg-stone-700 active:scale-95 text-stone-200 font-bold text-sm py-3 rounded-xl border border-stone-700 transition">+10만</button>
+                        <button type="button" id="btn-all-in" class="bg-amber-900/50 hover:bg-amber-800/60 active:scale-95 text-gold-300 font-bold text-sm py-3 rounded-xl border border-gold-500/40 transition">전액</button>
+                    </div>
+
+                    <button id="btn-submit-bid" class="w-full btn-gold text-obsidian-950 font-black text-lg py-4 rounded-2xl transition-all mt-2">
+                        입찰하기 (확정)
+                    </button>
+                    <p class="text-center text-xs text-stone-500">
+                        ※ 1회 확정 입찰이며, 투자액은 즉시 차감되어 사라집니다.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 진행자 (Host) 대시보드 화면 -->
+        <div id="view-host" class="hidden flex-1 flex flex-col space-y-5">
+            <div class="flex items-center justify-between border-b border-stone-800 pb-3">
+                <div>
+                    <span class="text-xs font-bold text-gold-400 tracking-wider">HOST DASHBOARD</span>
+                    <h2 class="text-xl font-black text-white">진행자 제어판</h2>
+                </div>
+                <button id="btn-exit-host" class="px-3 py-1.5 rounded-lg bg-stone-800 text-stone-300 text-xs font-bold border border-stone-700">
+                    참가자 화면으로
+                </button>
+            </div>
+
+            <!-- 라운드 생성/제어 카드 -->
+            <div class="glass-card rounded-3xl p-5 space-y-4 border-gold-500/40">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-gold-400 text-sm">현재 라운드 관리</h3>
+                    <span id="host-round-status" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-stone-800 text-stone-400">대기 중</span>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs text-stone-400 mb-1">경품 힌트 (참가자에게 공개)</label>
+                        <input type="text" id="host-input-hint" placeholder="예: 겨울철 필수템"
+                            class="w-full bg-obsidian-950 border border-stone-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-gold-400 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-stone-400 mb-1">실제 경품명 (정체 공개 시 표시)</label>
+                        <input type="text" id="host-input-prize" placeholder="예: 충전식 손난로"
+                            class="w-full bg-obsidian-950 border border-stone-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-gold-400 outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-2">
+                    <button id="btn-host-start" class="btn-gold text-obsidian-950 font-bold text-sm py-3 rounded-xl">
+                        라운드 시작
+                    </button>
+                    <button id="btn-host-close" class="bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm py-3 rounded-xl">
+                        입찰 마감
+                    </button>
+                    <button id="btn-host-reveal" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm py-3 rounded-xl">
+                        정체 및 낙찰자 공개
+                    </button>
+                    <button id="btn-host-next" class="bg-stone-700 hover:bg-stone-600 text-white font-bold text-sm py-3 rounded-xl">
+                        다음 라운드 준비
+                    </button>
+                </div>
+            </div>
+
+            <!-- 탭 전환 (실시간 입찰 / 전체 참가자) -->
+            <div class="flex bg-obsidian-950 p-1 rounded-xl border border-stone-800">
+                <button id="tab-bids" class="flex-1 py-2 text-xs font-bold rounded-lg bg-stone-800 text-gold-400">
+                    실시간 입찰 현황 (<span id="host-bid-count">0</span>)
+                </button>
+                <button id="tab-players" class="flex-1 py-2 text-xs font-bold rounded-lg text-stone-500">
+                    전체 참가자 (<span id="host-player-count">0</span>)
+                </button>
+            </div>
+
+            <!-- 실시간 입찰 리스트 -->
+            <div id="host-bids-panel" class="glass-card rounded-3xl p-4 max-h-80 overflow-y-auto no-scrollbar">
+                <div id="host-bids-list" class="space-y-2">
+                    <p class="text-center text-stone-500 text-xs py-6">아직 입찰 내역이 없습니다.</p>
+                </div>
+            </div>
+
+            <!-- 전체 참가자 잔액 리스트 -->
+            <div id="host-players-panel" class="hidden glass-card rounded-3xl p-4 max-h-80 overflow-y-auto no-scrollbar">
+                <div id="host-players-list" class="space-y-2">
+                    <p class="text-center text-stone-500 text-xs py-6">접속한 참가자가 없습니다.</p>
+                </div>
+            </div>
+
+            <!-- 위험 구역: 게임 전체 초기화 -->
+            <div class="pt-4 border-t border-stone-800/80">
+                <button id="btn-host-reset-all" class="w-full py-3 rounded-xl bg-red-950/50 border border-red-800/60 text-red-400 text-xs font-bold hover:bg-red-900/50 transition">
+                    ⚠️ 게임 전체 초기화 (모든 참가자·기록 삭제)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 하단 고정 진행자 모드 진입 버튼 -->
+    <div class="fixed bottom-3 right-3 z-20">
+        <button id="btn-open-host-pin" class="px-3 py-1.5 rounded-full bg-obsidian-900/90 border border-stone-800 text-stone-500 hover:text-gold-400 text-[11px] font-medium backdrop-blur-md shadow-lg transition">
+            ⚙️ 진행자 모드
+        </button>
+    </div>
+
+    <!-- 커스텀 모달 (alert / confirm 대체) -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="glass-card w-full max-w-xs rounded-3xl p-6 text-center space-y-4 border-gold-500/40 shadow-2xl">
+            <h3 id="modal-title" class="text-lg font-black text-white">알림</h3>
+            <p id="modal-message" class="text-sm text-stone-300 leading-relaxed whitespace-pre-line"></p>
+            <!-- PIN 입력용 인풋 -->
+            <input type="password" id="modal-pin-input" maxlength="4" inputmode="numeric" placeholder="PIN 4자리 (기본 1234)"
+                class="hidden w-full bg-obsidian-950 border border-stone-700 focus:border-gold-400 rounded-xl px-4 py-3 text-center text-xl tracking-widest text-white outline-none">
+            <div class="flex space-x-2 pt-2">
+                <button id="modal-btn-cancel" class="hidden flex-1 py-3 rounded-xl bg-stone-800 text-stone-300 font-bold text-sm">취소</button>
+                <button id="modal-btn-confirm" class="flex-1 py-3 rounded-xl btn-gold text-obsidian-950 font-black text-sm">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase 연동 및 게임 로직 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 환경 변수 설정
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'year-end-auction-2026';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const INITIAL_BALANCE = 1000000;
+        const HOST_PIN = "1234";
+
+        // Firebase 초기화
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Firestore 경로 헬퍼 (RULE 1 준수)
+        const stateDocRef = () => doc(db, 'artifacts', appId, 'public', 'data', 'gameState', 'current');
+        const playersColRef = () => collection(db, 'artifacts', appId, 'public', 'data', 'players');
+        const playerDocRef = (name) => doc(db, 'artifacts', appId, 'public', 'data', 'players', encodeURIComponent(name));
+        const bidsColRef = () => collection(db, 'artifacts', appId, 'public', 'data', 'bids');
+        const bidDocRef = (round, name) => doc(db, 'artifacts', appId, 'public', 'data', 'bids', `r${round}_${encodeURIComponent(name)}`);
+
+        // 로컬 상태 변수
+        let currentUser = null;
+        let currentPlayerName = sessionStorage.getItem('auction_player_name') || '';
+        let myBalance = INITIAL_BALANCE;
+        let gameState = {
+            round: 1,
+            status: 'WAITING', // WAITING | BIDDING | CLOSED | REVEALED
+            hint: '',
+            prizeName: '',
+            winnerName: '',
+            winnerAmount: 0
+        };
+        let allPlayers = [];
+        let allBids = [];
+        let isHostMode = false;
+
+        // UI 요소 참조
+        const views = {
+            loading: document.getElementById('view-loading'),
+            login: document.getElementById('view-login'),
+            player: document.getElementById('view-player'),
+            host: document.getElementById('view-host')
+        };
+
+        // 화면 전환 함수
+        function showView(viewName) {
+            Object.values(views).forEach(el => el.classList.add('hidden'));
+            views[viewName].classList.remove('hidden');
+        }
+
+        // 숫자 포맷터
+        const formatMoney = (num) => Number(num || 0).toLocaleString('ko-KR');
+
+        // 커스텀 모달 유틸리티
+        function openModal({ title, message, showCancel = false, isPin = false, onConfirm = null }) {
+            const modal = document.getElementById('custom-modal');
+            const titleEl = document.getElementById('modal-title');
+            const msgEl = document.getElementById('modal-message');
+            const pinInput = document.getElementById('modal-pin-input');
+            const btnCancel = document.getElementById('modal-btn-cancel');
+            const btnConfirm = document.getElementById('modal-btn-confirm');
+
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+            pinInput.value = '';
+            pinInput.classList.toggle('hidden', !isPin);
+            btnCancel.classList.toggle('hidden', !showCancel);
+            modal.classList.remove('hidden');
+
+            if (isPin) setTimeout(() => pinInput.focus(), 100);
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                btnConfirm.onclick = null;
+                btnCancel.onclick = null;
+            };
+
+            btnCancel.onclick = cleanup;
+            btnConfirm.onclick = () => {
+                const pinValue = pinInput.value;
+                cleanup();
+                if (onConfirm) onConfirm(pinValue);
+            };
+        }
+
+        // 인증 초기화 (RULE 3 준수)
+        async function initAuth() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+                startRealtimeListeners();
+            } catch (error) {
+                console.error("인증 오류:", error);
+                openModal({ title: "연결 오류", message: "서버에 연결하지 못했습니다. 페이지를 새로고침해주세요." });
+            }
+        }
+
+        // 실시간 리스너 등록
+        function startRealtimeListeners() {
+            if (!currentUser) return;
+
+            // 1. 게임 상태 리스너
+            onSnapshot(stateDocRef(), (snap) => {
+                if (snap.exists()) {
+                    gameState = snap.data();
+                } else {
+                    // 초기 문서가 없으면 생성하지 않고 기본값 유지 (Host가 시작 시 생성)
+                    gameState = { round: 1, status: 'WAITING', hint: '', prizeName: '', winnerName: '', winnerAmount: 0 };
+                }
+                renderUI();
+            }, (err) => console.error("gameState 구독 오류:", err));
+
+            // 2. 전체 참가자 리스너
+            onSnapshot(playersColRef(), (snap) => {
+                allPlayers = [];
+                snap.forEach(d => allPlayers.push({ id: d.id, ...d.data() }));
+                // 잔액 높은 순 정렬
+                allPlayers.sort((a, b) => b.balance - a.balance);
+
+                // 내 잔액 업데이트
+                if (currentPlayerName) {
+                    const me = allPlayers.find(p => p.name === currentPlayerName);
+                    if (me) myBalance = me.balance;
+                }
+                renderUI();
+            }, (err) => console.error("players 구독 오류:", err));
+
+            // 3. 전체 입찰 내역 리스너
+            onSnapshot(bidsColRef(), (snap) => {
+                allBids = [];
+                snap.forEach(d => allBids.push({ id: d.id, ...d.data() }));
+                renderUI();
+            }, (err) => console.error("bids 구독 오류:", err));
+
+            // 초기 화면 결정
+            if (currentPlayerName) {
+                showView('player');
+            } else {
+                showView('login');
+            }
+        }
+
+        // UI 전체 렌더링
+        function renderUI() {
+            if (isHostMode) {
+                renderHostUI();
+            } else if (currentPlayerName) {
+                renderPlayerUI();
+            }
+        }
+
+        // 참가자 화면 렌더링
+        function renderPlayerUI() {
+            document.getElementById('player-name-display').textContent = currentPlayerName;
+            document.getElementById('player-balance-display').textContent = formatMoney(myBalance);
+
+            const badge = document.getElementById('round-status-badge');
+            const title = document.getElementById('round-title');
+            const prizeLabel = document.getElementById('prize-label');
+            const prizeText = document.getElementById('prize-text');
+            const winnerBanner = document.getElementById('winner-banner');
+            const biddingSection = document.getElementById('bidding-section');
+            const alreadyBidBox = document.getElementById('already-bid-box');
+            const bidFormBox = document.getElementById('bid-form-box');
+
+            // 현재 라운드 내 입찰 여부 확인
+            const myBid = allBids.find(b => b.round === gameState.round && b.name === currentPlayerName);
+
+            if (gameState.status === 'WAITING') {
+                badge.textContent = "대기 중";
+                badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold mb-4 bg-stone-800 text-stone-400 border border-stone-700";
+                title.textContent = `라운드 ${gameState.round} 준비 중`;
+                prizeLabel.textContent = "STANDBY";
+                prizeText.textContent = "진행자가 라운드를 시작할 때까지\n잠시만 기다려주세요!";
+                winnerBanner.classList.add('hidden');
+                biddingSection.classList.add('hidden');
+            } else if (gameState.status === 'BIDDING') {
+                badge.textContent = "🔥 입찰 진행 중";
+                badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold mb-4 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 animate-pulse";
+                title.textContent = `ROUND ${gameState.round}`;
+                prizeLabel.textContent = "BLIND PRIZE HINT";
+                prizeText.textContent = gameState.hint || "힌트 없음";
+                winnerBanner.classList.add('hidden');
+                biddingSection.classList.remove('hidden');
+
+                if (myBid) {
+                    alreadyBidBox.classList.remove('hidden');
+                    bidFormBox.classList.add('hidden');
+                    document.getElementById('my-current-bid-amount').textContent = `${formatMoney(myBid.amount)}원`;
+                } else {
+                    alreadyBidBox.classList.add('hidden');
+                    bidFormBox.classList.remove('hidden');
+                }
+            } else if (gameState.status === 'CLOSED') {
+                badge.textContent = "⛔ 입찰 마감";
+                badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold mb-4 bg-rose-500/20 text-rose-400 border border-rose-500/40";
+                title.textContent = `ROUND ${gameState.round} 마감`;
+                prizeLabel.textContent = "BLIND PRIZE HINT";
+                prizeText.textContent = gameState.hint || "힌트 없음";
+                winnerBanner.classList.add('hidden');
+                biddingSection.classList.remove('hidden');
+
+                if (myBid) {
+                    alreadyBidBox.classList.remove('hidden');
+                    bidFormBox.classList.add('hidden');
+                    document.getElementById('my-current-bid-amount').textContent = `${formatMoney(myBid.amount)}원`;
+                } else {
+                    alreadyBidBox.classList.add('hidden');
+                    bidFormBox.classList.add('hidden');
+                }
+            } else if (gameState.status === 'REVEALED') {
+                badge.textContent = "✨ 정체 공개";
+                badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold mb-4 bg-gold-500/20 text-gold-300 border border-gold-400/50";
+                title.textContent = `ROUND ${gameState.round} 결과`;
+                prizeLabel.textContent = "ACTUAL PRIZE";
+                prizeText.textContent = gameState.prizeName || "경품 정보 없음";
+                biddingSection.classList.add('hidden');
+
+                winnerBanner.classList.remove('hidden');
+                document.getElementById('winner-name').textContent = gameState.winnerName || "낙찰자 없음";
+                document.getElementById('winner-amount').textContent = gameState.winnerAmount ? `${formatMoney(gameState.winnerAmount)}원` : "-";
+            }
+        }
+
+        // 진행자 화면 렌더링
+        function renderHostUI() {
+            const statusMap = {
+                'WAITING': '대기 중',
+                'BIDDING': '입찰 중',
+                'CLOSED': '입찰 마감',
+                'REVEALED': '정체 공개'
+            };
+            document.getElementById('host-round-status').textContent = `R${gameState.round} · ${statusMap[gameState.status] || gameState.status}`;
+
+            // 현재 라운드 입찰 내역 필터 & 내림차순 정렬
+            const currentRoundBids = allBids
+                .filter(b => b.round === gameState.round)
+                .sort((a, b) => b.amount - a.amount);
+
+            document.getElementById('host-bid-count').textContent = currentRoundBids.length;
+            const bidsListEl = document.getElementById('host-bids-list');
+
+            if (currentRoundBids.length === 0) {
+                bidsListEl.innerHTML = `<p class="text-center text-stone-500 text-xs py-6">아직 입찰 내역이 없습니다.</p>`;
+            } else {
+                bidsListEl.innerHTML = currentRoundBids.map((b, idx) => {
+                    const isTop = idx === 0;
+                    return `
+                        <div class="flex items-center justify-between p-3 rounded-xl border ${isTop ? 'bg-gold-500/15 border-gold-400/60' : 'bg-obsidian-950/70 border-stone-800'}">
+                            <div class="flex items-center space-x-2.5">
+                                <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${isTop ? 'bg-gold-400 text-obsidian-950' : 'bg-stone-800 text-stone-400'}">
+                                    ${idx + 1}
+                                </span>
+                                <span class="font-bold text-sm ${isTop ? 'text-gold-300' : 'text-stone-200'}">${b.name}</span>
+                            </div>
+                            <span class="font-black text-sm ${isTop ? 'text-gold-400' : 'text-stone-300'}">${formatMoney(b.amount)}원</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 전체 참가자 현황
+            document.getElementById('host-player-count').textContent = allPlayers.length;
+            const playersListEl = document.getElementById('host-players-list');
+
+            if (allPlayers.length === 0) {
+                playersListEl.innerHTML = `<p class="text-center text-stone-500 text-xs py-6">접속한 참가자가 없습니다.</p>`;
+            } else {
+                playersListEl.innerHTML = allPlayers.map(p => `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-obsidian-950/70 border border-stone-800">
+                        <div>
+                            <p class="font-bold text-sm text-stone-200">${p.name}</p>
+                            <p class="text-[11px] text-stone-500">총 사용: ${formatMoney(p.totalSpent || 0)}원</p>
+                        </div>
+                        <span class="font-black text-sm ${p.balance > 0 ? 'text-gold-400' : 'text-stone-600'}">${formatMoney(p.balance)}원</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // --- 이벤트 핸들러 ---
+
+        // 1. 참가자 입장
+        document.getElementById('btn-join').addEventListener('click', async () => {
+            const nameInput = document.getElementById('input-player-name').value.trim();
+            if (!nameInput) {
+                return openModal({ title: "입력 필요", message: "참가자 이름을 입력해주세요." });
+            }
+            if (!currentUser) return;
+
+            try {
+                const pRef = playerDocRef(nameInput);
+                const snap = await getDoc(pRef);
+                if (!snap.exists()) {
+                    await setDoc(pRef, {
+                        name: nameInput,
+                        balance: INITIAL_BALANCE,
+                        totalSpent: 0,
+                        joinedAt: Date.now()
+                    });
+                    myBalance = INITIAL_BALANCE;
+                } else {
+                    myBalance = snap.data().balance;
+                }
+                currentPlayerName = nameInput;
+                sessionStorage.setItem('auction_player_name', nameInput);
+                isHostMode = false;
+                showView('player');
+                renderPlayerUI();
+            } catch (err) {
+                console.error(err);
+                openModal({ title: "입장 오류", message: "입장 처리 중 오류가 발생했습니다." });
+            }
+        });
+
+        // 이름 변경(로그아웃)
+        document.getElementById('btn-logout').addEventListener('click', () => {
+            currentPlayerName = '';
+            sessionStorage.removeItem('auction_player_name');
+            document.getElementById('input-player-name').value = '';
+            showView('login');
+        });
+
+        // 빠른 금액 추가 버튼
+        document.querySelectorAll('.btn-quick-add').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = document.getElementById('input-bid-amount');
+                const current = Number(input.value) || 0;
+                const add = Number(btn.dataset.add);
+                input.value = Math.min(current + add, myBalance);
+            });
+        });
+
+        // 전액 버튼
+        document.getElementById('btn-all-in').addEventListener('click', () => {
+            document.getElementById('input-bid-amount').value = myBalance;
+        });
+
+        // 입력 초기화 버튼
+        document.getElementById('btn-reset-bid-input').addEventListener('click', () => {
+            document.getElementById('input-bid-amount').value = '';
+        });
+
+        // 입찰하기 (확정 & 즉시 차감)
+        document.getElementById('btn-submit-bid').addEventListener('click', () => {
+            const amount = Number(document.getElementById('input-bid-amount').value);
+            if (gameState.status !== 'BIDDING') {
+                return openModal({ title: "입찰 불가", message: "현재 입찰 가능 상태가 아닙니다." });
+            }
+            if (isNaN(amount) || amount <= 0) {
+                return openModal({ title: "금액 확인", message: "0원보다 큰 금액을 입력해주세요." });
+            }
+            if (amount > myBalance) {
+                return openModal({ title: "잔액 부족", message: `남은 잔액(${formatMoney(myBalance)}원)을 초과하여 입찰할 수 없습니다.` });
+            }
+
+            openModal({
+                title: "입찰 확정 확인",
+                message: `${formatMoney(amount)}원을 입찰하시겠습니까?\n\n※ 입찰 금액은 낙찰 여부와 상관없이 즉시 잔액에서 차감되며, 수정할 수 없습니다.`,
+                showCancel: true,
+                onConfirm: async () => {
+                    try {
+                        const bRef = bidDocRef(gameState.round, currentPlayerName);
+                        const pRef = playerDocRef(currentPlayerName);
+
+                        // 중복 입찰 방지 재확인
+                        const existing = await getDoc(bRef);
+                        if (existing.exists()) {
+                            return openModal({ title: "이미 입찰됨", message: "이번 라운드에 이미 입찰을 완료하셨습니다." });
+                        }
+
+                        const pSnap = await getDoc(pRef);
+                        const currentData = pSnap.data();
+                        if (!currentData || currentData.balance < amount) {
+                            return openModal({ title: "잔액 부족", message: "잔액이 부족합니다." });
+                        }
+
+                        // 잔액 즉시 차감 및 입찰 기록 저장
+                        await updateDoc(pRef, {
+                            balance: currentData.balance - amount,
+                            totalSpent: (currentData.totalSpent || 0) + amount
+                        });
+                        await setDoc(bRef, {
+                            round: gameState.round,
+                            name: currentPlayerName,
+                            amount: amount,
+                            createdAt: Date.now()
+                        });
+                        document.getElementById('input-bid-amount').value = '';
+                    } catch (err) {
+                        console.error(err);
+                        openModal({ title: "오류", message: "입찰 처리 중 문제가 발생했습니다." });
+                    }
+                }
+            });
+        });
+
+        // --- 진행자 모드 진입 및 제어 ---
+
+        document.getElementById('btn-open-host-pin').addEventListener('click', () => {
+            openModal({
+                title: "진행자 모드 인증",
+                message: "PIN 번호 4자리를 입력하세요.",
+                showCancel: true,
+                isPin: true,
+                onConfirm: (pin) => {
+                    if (pin === HOST_PIN) {
+                        isHostMode = true;
+                        showView('host');
+                        renderHostUI();
+                    } else {
+                        openModal({ title: "인증 실패", message: "PIN 번호가 일치하지 않습니다." });
+                    }
+                }
+            });
+        });
+
+        document.getElementById('btn-exit-host').addEventListener('click', () => {
+            isHostMode = false;
+            showView(currentPlayerName ? 'player' : 'login');
+            renderUI();
+        });
+
+        // 진행자 탭 전환
+        const tabBids = document.getElementById('tab-bids');
+        const tabPlayers = document.getElementById('tab-players');
+        const panelBids = document.getElementById('host-bids-panel');
+        const panelPlayers = document.getElementById('host-players-panel');
+
+        tabBids.addEventListener('click', () => {
+            tabBids.className = "flex-1 py-2 text-xs font-bold rounded-lg bg-stone-800 text-gold-400";
+            tabPlayers.className = "flex-1 py-2 text-xs font-bold rounded-lg text-stone-500";
+            panelBids.classList.remove('hidden');
+            panelPlayers.classList.add('hidden');
+        });
+
+        tabPlayers.addEventListener('click', () => {
+            tabPlayers.className = "flex-1 py-2 text-xs font-bold rounded-lg bg-stone-800 text-gold-400";
+            tabBids.className = "flex-1 py-2 text-xs font-bold rounded-lg text-stone-500";
+            panelPlayers.classList.remove('hidden');
+            panelBids.classList.add('hidden');
+        });
+
+        // 라운드 시작
+        document.getElementById('btn-host-start').addEventListener('click', async () => {
+            const hint = document.getElementById('host-input-hint').value.trim();
+            const prizeName = document.getElementById('host-input-prize').value.trim();
+            if (!hint || !prizeName) {
+                return openModal({ title: "입력 필요", message: "경품 힌트와 실제 경품명을 모두 입력해주세요." });
+            }
+            await setDoc(stateDocRef(), {
+                round: gameState.round,
+                status: 'BIDDING',
+                hint,
+                prizeName,
+                winnerName: '',
+                winnerAmount: 0
+            });
+        });
+
+        // 입찰 마감
+        document.getElementById('btn-host-close').addEventListener('click', async () => {
+            await setDoc(stateDocRef(), { ...gameState, status: 'CLOSED' });
+        });
+
+        // 정체 및 낙찰자 공개
+        document.getElementById('btn-host-reveal').addEventListener('click', async () => {
+            const currentRoundBids = allBids
+                .filter(b => b.round === gameState.round)
+                .sort((a, b) => b.amount - a.amount);
+
+            const winner = currentRoundBids[0];
+            await setDoc(stateDocRef(), {
+                ...gameState,
+                status: 'REVEALED',
+                winnerName: winner ? winner.name : '낙찰자 없음',
+                winnerAmount: winner ? winner.amount : 0
+            });
+        });
+
+        // 다음 라운드 준비
+        document.getElementById('btn-host-next').addEventListener('click', async () => {
+            document.getElementById('host-input-hint').value = '';
+            document.getElementById('host-input-prize').value = '';
+            await setDoc(stateDocRef(), {
+                round: gameState.round + 1,
+                status: 'WAITING',
+                hint: '',
+                prizeName: '',
+                winnerName: '',
+                winnerAmount: 0
+            });
+        });
+
+        // 게임 전체 초기화
+        document.getElementById('btn-host-reset-all').addEventListener('click', () => {
+            openModal({
+                title: "⚠️ 게임 전체 초기화",
+                message: "모든 참가자 잔액과 입찰 기록이 영구 삭제되고 라운드 1로 초기화됩니다. 정말 진행하시겠습니까?",
+                showCancel: true,
+                onConfirm: async () => {
+                    try {
+                        const pSnaps = await getDocs(playersColRef());
+                        for (const d of pSnaps.docs) await deleteDoc(d.ref);
+
+                        const bSnaps = await getDocs(bidsColRef());
+                        for (const d of bSnaps.docs) await deleteDoc(d.ref);
+
+                        await setDoc(stateDocRef(), {
+                            round: 1,
+                            status: 'WAITING',
+                            hint: '',
+                            prizeName: '',
+                            winnerName: '',
+                            winnerAmount: 0
+                        });
+                        openModal({ title: "초기화 완료", message: "게임이 처음 상태로 초기화되었습니다." });
+                    } catch (err) {
+                        console.error(err);
+                        openModal({ title: "오류", message: "초기화 중 오류가 발생했습니다." });
+                    }
+                }
+            });
+        });
+
+        // 앱 시작
+        initAuth();
+    </script>
+</body>
+</html>
